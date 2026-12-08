@@ -51,7 +51,7 @@
 
 ### 直接运行已编译版本
 
-从 [GitHub Releases](https://github.com/liuhudy-ux/NetSentry/releases/latest) 下载 `网络哨兵-v1.3.0-win64.zip`，解压后进入程序目录：
+从 [GitHub Releases](https://github.com/HeSXuan/NetSentry/releases/latest) 下载 `NetSentry-v1.3.0-win64.zip`，解压后进入程序目录：
 
 1. 双击 `NetSentry.exe`，或双击 `启动网络哨兵.cmd`。
 2. Windows 10/11 x64。
