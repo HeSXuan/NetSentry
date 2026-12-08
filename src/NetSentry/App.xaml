@@ -1,0 +1,27 @@
+<Application x:Class="NetSentry.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NetSentry"
+             xmlns:conv="clr-namespace:NetSentry.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+            <conv:SeverityToBrushConverter x:Key="SeverityToBrush" />
+            <conv:SeverityToBrushConverter x:Key="SeverityToTintBrush" UseTint="True" />
+            <conv:CategoryToBrushConverter x:Key="CategoryToBrush" />
+            <conv:StateToBrushConverter x:Key="StateToBrush" />
+            <conv:HistorySeverityToBrushConverter x:Key="HistorySeverityToBrush" />
+            <conv:HistorySeverityToBrushConverter x:Key="HistorySeverityToTint" UseTint="True" />
+            <conv:StringVisibilityConverter x:Key="StringVisibility" />
+            <conv:NullVisibilityConverter x:Key="NullVisibility" />
+            <conv:CountVisibilityConverter x:Key="CountVisibility" />
+            <conv:BoolToBrushConverter x:Key="BoolToBrush" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

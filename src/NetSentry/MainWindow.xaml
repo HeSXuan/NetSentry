@@ -1,0 +1,311 @@
+<Window x:Class="NetSentry.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:views="clr-namespace:NetSentry.Views"
+        Title="网络哨兵 NetSentry"
+        Width="1180" Height="760" MinWidth="1040" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource BgBrush}"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        Icon="Assets/app.ico"
+        StateChanged="Window_StateChanged">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DataTemplate x:Key="DashboardTemplate">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate x:Key="ConnectionsTemplate">
+            <views:ConnectionsView />
+        </DataTemplate>
+        <DataTemplate x:Key="ProxyVpnTemplate">
+            <views:ProxyVpnView />
+        </DataTemplate>
+        <DataTemplate x:Key="NetworkTemplate">
+            <views:NetworkView />
+        </DataTemplate>
+        <DataTemplate x:Key="PingTemplate">
+            <views:PingView />
+        </DataTemplate>
+        <DataTemplate x:Key="LanScanTemplate">
+            <views:LanScanView />
+        </DataTemplate>
+        <DataTemplate x:Key="HistoryTemplate">
+            <views:HistoryView />
+        </DataTemplate>
+        <DataTemplate x:Key="SettingsTemplate">
+            <views:SettingsView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" BorderBrush="#FF1B2740" BorderThickness="1"
+            Background="{StaticResource AppBackgroundBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- ============ Custom title bar ============ -->
+            <Grid Grid.Row="0" Background="#FF0A1120" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="224" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/app-icon.png" Width="24" Height="24"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="网络哨兵" FontSize="13.5" FontWeight="SemiBold" Margin="8,0,0,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="NETSENTRY" FontSize="8.5" Foreground="{StaticResource TextMutedBrush}"
+                               Margin="8,1,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Background="#161F3047" BorderBrush="#FF243149" BorderThickness="1"
+                            CornerRadius="8" Padding="8,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="只读监测 · 不改设置" FontSize="10" Margin="5,0,0,0"
+                                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Button Style="{StaticResource WindowButtonStyle}" ToolTip="最小化" Click="Minimize_Click">
+                        <Rectangle Width="10" Height="1" RadiusX="0.5" RadiusY="0.5"
+                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button Style="{StaticResource WindowButtonStyle}" Click="Maximize_Click"
+                            ToolTip="最大化">
+                        <Grid Width="10" Height="10">
+                            <Path x:Name="MaximizeGlyph" Data="M1,1 L9,1 L9,9 L1,9 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.1" />
+                            <Path x:Name="RestoreGlyph" Data="M3,1 L9,1 L9,7 M1,3 L7,3 L7,9 L1,9 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.1" Visibility="Collapsed" />
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource CloseWindowButtonStyle}" ToolTip="关闭" Click="Close_Click">
+                        <Path Data="M1,1 L9,9 M9,1 L1,9"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Body ============ -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="224" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sidebar -->
+                <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                        BorderBrush="#FF182338" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Margin="0,18,0,0">
+                            <TextBlock Text="监 视 中 心" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="24,0,0,9" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE80F;" Content="网络总览"
+                                         IsChecked="{Binding IsDashboardPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE774;" Content="连接监视"
+                                         IsChecked="{Binding IsConnectionsPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Connections" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xEA18;" Content="代理与 VPN"
+                                         IsChecked="{Binding IsProxyVpnPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="ProxyVpn" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE968;" Content="网络详情"
+                                         IsChecked="{Binding IsNetworkPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Network" />
+
+                            <TextBlock Text="工 具" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="24,22,0,9" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE768;" Content="Ping 测试"
+                                         IsChecked="{Binding IsPingPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Ping" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE968;" Content="局域网扫描"
+                                         IsChecked="{Binding IsLanScanPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="LanScan" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE81C;" Content="监测日志"
+                                         IsChecked="{Binding IsHistoryPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="History" />
+                            <RadioButton Style="{StaticResource NavRadioStyle}" GroupName="Navigation"
+                                         Tag="&#xE713;" Content="设置"
+                                         IsChecked="{Binding IsSettingsPage, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Margin="12,0,12,14">
+                            <Border Background="#FF0E192A" BorderBrush="#FF1D2A42" BorderThickness="1"
+                                    CornerRadius="14" Padding="14,13">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="12" Height="12" VerticalAlignment="Center" Margin="0,1,8,0">
+                                            <Ellipse Width="10" Height="10" Fill="{Binding MonitorDotBrush}" Opacity="0.20" />
+                                            <Ellipse Width="6" Height="6" Fill="{Binding MonitorDotBrush}" />
+                                        </Grid>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding MonitorStatusText}" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding MonitorStatusHint}" FontSize="10"
+                                                       Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Height="1" Background="#FF1A263B" Margin="0,12,0,10" />
+
+                                    <TextBlock Text="{Binding MonitorUptimeText, StringFormat={}已运行 {0}}" FontSize="10"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Height="31" Margin="0,9,0,0"
+                                            Padding="10,0" Command="{Binding ToggleMonitoringCommand}"
+                                            HorizontalContentAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding MonitorActionIcon}" FontFamily="{StaticResource IconFont}"
+                                                       FontSize="10" VerticalAlignment="Center" Margin="0,0,7,0"
+                                                       Foreground="{StaticResource AccentBrush}" />
+                                            <TextBlock Text="{Binding MonitorActionText}" FontSize="11" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,11,0,0">
+                                <TextBlock Text="v" FontSize="9" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding VersionText}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="  ·  本地只读" FontSize="9" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Main area -->
+                <Grid Grid.Column="1">
+                    <Ellipse Width="620" Height="620" HorizontalAlignment="Right" VerticalAlignment="Top"
+                             Margin="0,-300,-220,0" IsHitTestVisible="False" Opacity="0.55">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#251F5C4A" Offset="0" />
+                                <GradientStop Color="#001F5C4A" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="520" Height="520" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                             Margin="-280,0,0,-280" IsHitTestVisible="False" Opacity="0.45">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#1F2D3F72" Offset="0" />
+                                <GradientStop Color="#002D3F72" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="28,20,28,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitleText}" />
+                                <TextBlock Text="{Binding PageSubtitle}" Style="{StaticResource PageSubtitleText}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource PillStyle}" Margin="0,0,14,0" Padding="10,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" Fill="{Binding MonitorDotBrush}"
+                                                 VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="{Binding MonitorStatusText}" FontSize="10.5"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="最后更新" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding LastUpdatedText}" FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Right" Margin="0,1,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource IconButtonStyle}"
+                                        Command="{Binding RefreshCommand}" ToolTip="立即刷新（只读扫描）">
+                                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <ContentControl Grid.Row="1" Margin="28,18,28,24" Content="{Binding}"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch">
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource DashboardTemplate}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="Connections">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource ConnectionsTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="ProxyVpn">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource ProxyVpnTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="Network">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource NetworkTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="Ping">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource PingTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="LanScan">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource LanScanTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="History">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource HistoryTemplate}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="Settings">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource SettingsTemplate}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

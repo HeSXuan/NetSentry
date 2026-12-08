@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+.dotnet/
+.ghconfig/
+_testdata/
+_test*/
+_final*/
+_bg*/
+_t*.png
+*.user
+*.suo

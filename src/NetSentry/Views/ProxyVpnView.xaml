@@ -1,0 +1,427 @@
+<UserControl x:Class="NetSentry.Views.ProxyVpnView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource UiFont}">
+    <UserControl.RenderTransform>
+        <TranslateTransform Y="8" />
+    </UserControl.RenderTransform>
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28" />
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                     From="8" To="0" Duration="0:0:0.28">
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="0,0,8,0">
+
+            <!-- Actions + summary -->
+            <Grid Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="只读采集系统代理、VPN 网卡与代理进程，不修改任何配置" FontSize="10"
+                               Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Height="34" Padding="13,0"
+                            Command="{Binding ExportReportCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="导出诊断报告" FontSize="10.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Height="34" Padding="14,0"
+                            Command="{Binding RefreshCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="刷新检测" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardTightStyle}" Padding="16" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="10" Background="#22FFB454" VerticalAlignment="Top">
+                            <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                            <TextBlock Text="{Binding SystemProxyStateText}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="系统代理" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding SystemProxyHint}" FontSize="9" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardTightStyle}" Padding="16" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="10" Background="#226C8CFF" VerticalAlignment="Top">
+                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource AccentBlueBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                            <TextBlock Text="{Binding VpnStateText}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="VPN / 隧道" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding VpnHint}" FontSize="9" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardTightStyle}" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="10" Background="#224EE1C1" VerticalAlignment="Top">
+                            <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                            <TextBlock Text="{Binding ProxyClientStateText}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="代理程序" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding ProxyClientHint}" FontSize="9" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.12*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: proxy details -->
+                <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                    <Border Style="{StaticResource CardStyle}" Padding="20">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="系统代理配置" Style="{StaticResource SectionTitleText}" />
+                                <Border Style="{StaticResource PillStyle}" HorizontalAlignment="Right" Padding="7,2">
+                                    <TextBlock Text="WinINET / WinHTTP" FontSize="8.5"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="27" />
+                                    <RowDefinition Height="27" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="27" />
+                                    <RowDefinition Height="27" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="WinINET" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding SystemProxyStateText}" FontSize="10.5"
+                                           Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="1" Text="代理服务器" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ProxyServerText}" FontFamily="{StaticResource MonoFont}"
+                                           FontSize="10" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="2" Text="绕过列表" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ProxyBypassText}" FontSize="9.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                           Margin="0,5,0,0" LineHeight="15" MaxHeight="48" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="3" Text="PAC 脚本" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PacUrlText}" FontFamily="{StaticResource MonoFont}"
+                                           FontSize="9.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="4" Text="自动检测" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AutoDetectText}" FontSize="10.5" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="5" Text="WinHTTP" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding WinHttpProxyText}" FontFamily="{StaticResource MonoFont}"
+                                           FontSize="10" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </Grid>
+
+                            <Border Style="{StaticResource SubtleDivider}" Margin="0,12,0,10" />
+
+                            <TextBlock Text="代理环境变量" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding EnvProxyText}" FontFamily="{StaticResource MonoFont}" FontSize="9.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                       Margin="0,5,0,0" LineHeight="16" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardTightStyle}" Padding="18" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="代理监听端口" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding ProxyListenersCountText}" FontSize="9.5"
+                                           Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Text="{Binding ProxyPortsText}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,7,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding HasProxyListeners, Converter={StaticResource BoolToVisibility}}" />
+
+                            <ItemsControl ItemsSource="{Binding ProxyListeners}" Margin="0,8,0,0"
+                                          Visibility="{Binding HasProxyListeners, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource ListItemCardStyle}" Padding="10,8" Margin="0,0,0,5">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding LocalEndpoint}" FontFamily="{StaticResource MonoFont}"
+                                                               FontSize="10" />
+                                                    <TextBlock Text="{Binding ProcessName}" FontSize="9.5"
+                                                               Foreground="{StaticResource TextMutedBrush}" Margin="9,0,0,0" />
+                                                </StackPanel>
+                                                <Border Grid.Column="1" Style="{StaticResource PillStyle}" Padding="6,1"
+                                                        Background="#1EFF8A5C" BorderBrush="#55FF8A5C">
+                                                    <TextBlock Text="代理端口" FontSize="8.5" Foreground="{StaticResource HighBrush}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="没有发现典型代理端口在监听" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,8,0,1"
+                                       Visibility="{Binding HasProxyListeners, Converter={StaticResource InverseBoolToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right: VPN + clients -->
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource CardStyle}" Padding="20">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="VPN / 隧道网卡" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding VpnAdapterCountText}" FontSize="9.5"
+                                           Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding VpnAdapters}" Margin="0,12,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource ListItemCardStyle}" Padding="11,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="25" Height="25" CornerRadius="8" Background="#1F6C8CFF"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                                                               Foreground="{StaticResource AccentBlueBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="8,0,8,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Description}" FontSize="8.5"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                                    <TextBlock Text="{Binding Ipv4}" FontFamily="{StaticResource MonoFont}"
+                                                               FontSize="8.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                                               Margin="0,1,0,0" />
+                                                </StackPanel>
+                                                <Border x:Name="AdapterStatus" Grid.Column="2" Style="{StaticResource PillStyle}"
+                                                        Padding="7,2" BorderBrush="#FF2B3A56" Background="#151F3047"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock x:Name="AdapterStatusText" Text="{Binding StatusText}" FontSize="8.5"
+                                                               Foreground="{StaticResource TextMutedBrush}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsUp}" Value="True">
+                                                <Setter TargetName="AdapterStatus" Property="Background" Value="#1E43D9A3" />
+                                                <Setter TargetName="AdapterStatus" Property="BorderBrush" Value="#5543D9A3" />
+                                                <Setter TargetName="AdapterStatusText" Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="未安装或未发现 VPN/隧道网卡" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,10,0,2"
+                                       Visibility="{Binding VpnAdapters.Count, Converter={StaticResource CountVisibility}, ConverterParameter=Invert}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="20" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="识别到的代理 / VPN 程序" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding ClientCountText}" FontSize="9.5"
+                                           Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding ProxyClients}" Margin="0,12,0,0"
+                                          Visibility="{Binding HasProxyClients, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource ListItemCardStyle}" Padding="11,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="25" Height="25" CornerRadius="8" Background="#151F3047"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                                                               Foreground="{Binding CategoryKey, Converter={StaticResource CategoryToBrush}}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="8,0,8,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding DisplayProcess}" FontSize="8.5"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                                    <TextBlock Text="{Binding Role}" FontSize="8.5"
+                                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                                </StackPanel>
+                                                <Border Grid.Column="2" Style="{StaticResource PillStyle}" Padding="7,2"
+                                                        Background="#151F3047"
+                                                        BorderBrush="{Binding CategoryKey, Converter={StaticResource CategoryToBrush}}"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Category}" FontSize="8.5"
+                                                               Foreground="{Binding CategoryKey, Converter={StaticResource CategoryToBrush}}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="没有匹配到常见代理 / VPN 进程" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,10,0,2"
+                                       Visibility="{Binding HasNoProxyClients, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- All findings -->
+            <Border Style="{StaticResource CardStyle}" Padding="20" Margin="0,14,0,0">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="全部检测发现" Style="{StaticResource SectionTitleText}" />
+                            <Border Style="{StaticResource PillStyle}" Margin="9,0,0,0" Padding="7,2">
+                                <TextBlock Text="{Binding FindingCountText}" FontSize="9"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="评分 0–100 仅代表本地可见特征的数量，不是安全结论" FontSize="9"
+                                   Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Findings}" Margin="0,12,0,0"
+                                  Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#FF0D1626" BorderBrush="{StaticResource BorderSoftBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="13,11" Margin="0,0,0,7">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="28" Height="28" CornerRadius="8" VerticalAlignment="Top"
+                                                Background="{Binding Severity, Converter={StaticResource SeverityToTintBrush}}"
+                                                BorderBrush="{Binding Severity, Converter={StaticResource SeverityToBrush}}"
+                                                BorderThickness="1">
+                                            <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                                       Foreground="{Binding Severity, Converter={StaticResource SeverityToBrush}}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="9,0,12,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" FontSize="9.5" LineHeight="15"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                                       Margin="0,2,0,0" />
+                                            <TextBlock Text="{Binding Evidence}" FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="8.5" Foreground="{StaticResource TextMutedBrush}"
+                                                       TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                            <Border Style="{StaticResource PillStyle}" Padding="7,2"
+                                                    Background="{Binding Severity, Converter={StaticResource SeverityToTintBrush}}"
+                                                    BorderBrush="{Binding Severity, Converter={StaticResource SeverityToBrush}}">
+                                                <TextBlock Text="{Binding SeverityText}" FontSize="8.5"
+                                                           Foreground="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Score, StringFormat={}+{0}}" FontSize="9"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel HorizontalAlignment="Center" Margin="0,18,0,10"
+                                Visibility="{Binding NoFindings, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="22"
+                                   Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="当前没有代理 / VPN 相关发现" FontSize="11" FontWeight="SemiBold"
+                                   Margin="0,8,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
